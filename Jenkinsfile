@@ -22,17 +22,22 @@ pipeline {
       steps { sh 'npx eslint . --max-warnings=0 && npx prettier --check .' }
     }
     stage('Pruebas') {
+      failFast true                                        // Práctica 6: si falla API o Web, se detiene la otra (NC-05)
       parallel {
         stage('API') {                                     // M01, M06, M09, M15
           steps {
             sh 'createdb "$DB_NAME"'
             // Unitarias + e2e contra PostgreSQL (migraciones aplicadas en el globalSetup de Jest).
             // Incluye calculo.casos (M01), autorizacion (M09), auditoria (M15) y coverageThreshold (M06).
+            // Práctica 7, barrera de cobertura: api/jest.config.ts exige líneas, ramas, funciones y sentencias ≥ 90 %
+            // en cada módulo crítico y ramas ≥ 90 % en toda la API; si alguna baja, este comando falla y el build
+            // se detiene aquí (NC-02 y NC-05 de la auditoría AUD-CALISFACU-2026-001).
             sh 'npm run -w api test:cov'
           }
           post {
             always {
               junit 'api/reports/*.xml'                    // build sano: informe publicado
+              archiveArtifacts artifacts: 'api/coverage/coverage-summary.json', allowEmptyArchive: true
               sh 'dropdb --if-exists "$DB_NAME"'
             }
           }
@@ -45,17 +50,28 @@ pipeline {
     }
     stage('Dependencias') {                                // M08 y licencias (Sección 11)
       steps {
-        sh 'npm audit --audit-level=high'
+        // npm audit --audit-level=high: producción sin excepciones; el resto, solo con excepción vigente y con fecha de
+        // vencimiento en scripts/excepciones-audit.json (SQAP, Sección 11).
+        sh 'node scripts/auditar-dependencias.mjs'
         sh 'npx license-checker --production --excludePrivatePackages --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD"'
       }
     }
     stage('Análisis estático') {                           // M05, M07, M08: Quality Gate "Sonar way"
-      // Se activa con SONAR_HABILITADO=true en jenkins/.env (T-030). El plan gratuito de SonarQube Cloud solo analiza la
-      // rama principal del proyecto, que allí es develop (ADR-0008): en main, PR y etiquetas el análisis fallaría.
-      when { allOf { branch 'develop'; environment name: 'SONAR_HABILITADO', value: 'true' } }
+      // Práctica 8 (NC-05): obligatorio en develop y en cada pull request, sin bandera para apagarlo. Sin la credencial
+      // sonar-token el build falla. El repositorio es público: SonarQube Cloud analiza sus ramas y PR sin costo.
+      when { anyOf { branch 'develop'; changeRequest() } }
       steps {
         withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-          sh 'sonar-scanner -Dsonar.qualitygate.wait=true'   // análisis de la rama principal (develop)
+          script {
+            if (env.CHANGE_ID) {                           // pull request: Quality Gate sobre el código nuevo del PR
+              sh '''sonar-scanner -Dsonar.qualitygate.wait=true \
+                      -Dsonar.pullrequest.key="$CHANGE_ID" \
+                      -Dsonar.pullrequest.branch="$CHANGE_BRANCH" \
+                      -Dsonar.pullrequest.base="$CHANGE_TARGET"'''
+            } else {
+              sh 'sonar-scanner -Dsonar.qualitygate.wait=true'   // rama principal del proyecto (develop)
+            }
+          }
         }
       }
     }
@@ -111,14 +127,19 @@ pipeline {
       when { tag pattern: 'v*-rc.*', comparator: 'GLOB' }
       environment {
         DATABASE_URL = "postgresql://calis:calis@postgres-ci:5432/${env.DB_NAME}_perf"
-        JWT_SECRET = 'solo-para-la-prueba-de-carga'
         NODE_ENV = 'perf'
         LIMITE_LOGIN_POR_MINUTO = '0'                       // CAL-003: los 100 usuarios de JMeter entran desde una IP
       }
       steps {
         sh 'createdb "${DB_NAME}_perf" && npm run -w api db:migrate && npm run -w api seed:perf'
-        sh 'npm run -w api build && (node api/dist/main.js > api.log 2>&1 & echo $! > api.pid)'
+        // JWT_SECRET aleatorio en cada corrida: no queda escrito en el repositorio ni se reutiliza (OWASP A05, R12).
+        // set +x: Jenkins no imprime el comando, así el secreto tampoco aparece en la consola del build.
+        sh '''npm run -w api build && (set +x
+              JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')"
+              export JWT_SECRET
+              node api/dist/main.js > api.log 2>&1 & echo $! > api.pid)'''
         sh './scripts/esperar-salud.sh http://localhost:3000/api/salud'
+        sh './scripts/verificar-datos-perf.sh http://localhost:3000/api'   // NC-04: sin seed:perf, la mitad sería 404
         sh '''
           jmeter -n -t perf/boletin.jmx  -Jusuarios=100 -Jduracion=600 -l perf/boletin.jtl  -e -o perf/boletin
           jmeter -n -t perf/planilla.jmx -Jusuarios=100 -Jduracion=600 -l perf/planilla.jtl -e -o perf/planilla

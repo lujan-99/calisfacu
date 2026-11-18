@@ -9,7 +9,7 @@ Toda la configuración está en código (`casc.yaml`, plugin Configuration as Co
 permisos (sin acceso anónimo), credenciales y el job Multibranch **calisfacu**. No hay que configurar nada a mano.
 
 ```bash
-cp jenkins/.env.example jenkins/.env          # URL de staging y SONAR_HABILITADO
+cp jenkins/.env.example jenkins/.env          # URL de staging y versión del SonarScanner
 # Secretos, uno por archivo y sin salto de línea final (jenkins/secretos/ no se versiona):
 #   clave-lujan, clave-galvan       contraseñas de los usuarios de Jenkins
 #   github-token                    token de GitHub con lectura del repositorio y estados de commit
@@ -38,12 +38,11 @@ el 30/10/2026 (T-030).
 
 ## 3. Variables de entorno (`jenkins/.env`)
 
-| Variable                | Valor                                                                               |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| `STAGING_API_URL`       | URL pública de la API de staging, **sin** `/api` (los scripts lo agregan)           |
-| `STAGING_WEB_URL`       | URL pública de la web de staging                                                    |
-| `SONAR_HABILITADO`      | `true` cuando SonarQube Cloud esté configurado (T-030); mientras, la etapa se omite |
-| `SONAR_SCANNER_VERSION` | versión del SonarScanner CLI (solo cuando se habilite SonarQube)                    |
+| Variable                | Valor                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| `STAGING_API_URL`       | URL pública de la API de staging, **sin** `/api` (los scripts lo agregan)         |
+| `STAGING_WEB_URL`       | URL pública de la web de staging                                                  |
+| `SONAR_SCANNER_VERSION` | versión del SonarScanner CLI (el análisis es obligatorio en develop y en cada PR) |
 
 **Etiquetas de versión:** créelas anotadas (`git tag -a v1.0.0 -m "..."`). La etapa Aprobar producción lee quién creó la
 etiqueta y rechaza que esa misma persona apruebe el despliegue.

@@ -15,7 +15,7 @@ echo "== Pruebas web"
 npm run -w web test -- --run
 
 echo "== Dependencias (M08)"
-npm audit --audit-level=high
+node scripts/auditar-dependencias.mjs
 npx license-checker --production --excludePrivatePackages --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD"
 
 echo "== Build"

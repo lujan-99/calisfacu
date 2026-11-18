@@ -1,0 +1,13 @@
+{
+  "descripcion": "Alertas altas o críticas de npm audit aceptadas temporalmente (SQAP, Sección 11; métrica M08). Cada una necesita motivo, quién la aprobó y fecha de vencimiento; vencida, el build vuelve a fallar. Se quita apenas exista una versión corregida.",
+  "excepciones": [
+    {
+      "id": "GHSA-fc5q-39xc-vjpf",
+      "paquete": "picomatch",
+      "motivo": "ReDoS con extglobs repetidos. Afecta a todas las versiones (<= 4.0.7) y no hay versión corregida. Solo llega por herramientas de desarrollo (jest, vite, vitest, eslint, lint-staged): no está en las dependencias de producción y los patrones que recibe son del propio repositorio, no de usuarios.",
+      "aprobo": "Lujan y Galvan",
+      "desde": "2026-11-17",
+      "vence": "2026-12-17"
+    }
+  ]
+}

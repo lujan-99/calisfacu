@@ -20,7 +20,25 @@ import { generarPdfBoletines } from './pdf';
 const COLA = 'boletines';
 /** El PDF de un curso se guarda en Redis un día (decisión D19). */
 const DURACION_SEGUNDOS = 24 * 60 * 60;
-const clavePdf = (jobId: string) => `${COLA}:pdf:${jobId}`;
+
+/**
+ * Prefijo de las claves de la cola en Redis. Cada base de datos tiene su propia cola: si dos API comparten un Redis
+ * (desarrollo y pruebas e2e en la misma máquina, o dos ambientes), el worker de una no toma los trabajos de la otra
+ * ni los procesa con estudiantes que en su base no existen (auditoría AUD-CALISFACU-2026-001, NC-01).
+ * COLA_PREFIJO lo fija a mano; si no, sale del nombre de la base de DATABASE_URL.
+ */
+export function prefijoCola(env: NodeJS.ProcessEnv = process.env): string {
+  const manual = env.COLA_PREFIJO?.trim();
+  if (manual) return manual;
+  let base = '';
+  try {
+    base = decodeURIComponent(new URL(env.DATABASE_URL ?? '').pathname.slice(1));
+  } catch {
+    base = '';
+  }
+  const limpia = base.replace(/[^A-Za-z0-9_-]/g, '_');
+  return limpia ? `bull-${limpia}` : 'bull';
+}
 
 interface TrabajoBoletines {
   cursoId: number;
@@ -41,6 +59,7 @@ export class ColaBoletinesService implements OnModuleInit, OnModuleDestroy {
   private redis: IORedis;
   private cola: Queue<TrabajoBoletines>;
   private worker: Worker<TrabajoBoletines, { total: number }>;
+  private readonly prefijo = prefijoCola();
 
   constructor(
     private readonly boletines: BoletinService,
@@ -59,8 +78,11 @@ export class ColaBoletinesService implements OnModuleInit, OnModuleDestroy {
       avisado = true;
     });
     this.redis.on('ready', () => (avisado = false));
-    this.cola = new Queue(COLA, { connection: this.redis });
-    this.worker = new Worker(COLA, (job) => this.procesar(job), { connection: this.redis });
+    this.cola = new Queue(COLA, { connection: this.redis, prefix: this.prefijo });
+    this.worker = new Worker(COLA, (job) => this.procesar(job), {
+      connection: this.redis,
+      prefix: this.prefijo,
+    });
     this.worker.on('error', () => undefined); // ya lo registra la conexión
   }
 
@@ -122,7 +144,7 @@ export class ColaBoletinesService implements OnModuleInit, OnModuleDestroy {
 
   async pdf(jobId: string, usuario: UsuarioToken) {
     const job = await this.trabajoDe(jobId, usuario);
-    const datos = await this.redis.getBuffer(clavePdf(jobId));
+    const datos = await this.redis.getBuffer(this.clavePdf(jobId));
     if (!datos) throw new NotFoundException('Los boletines todavía no están listos o ya vencieron');
     return { datos, nombre: `Boletines_${job.data.cursoNombre.replace(/\W+/g, '_')}.pdf` };
   }
@@ -133,6 +155,11 @@ export class ColaBoletinesService implements OnModuleInit, OnModuleDestroy {
       throw new NotFoundException('El trabajo no existe');
     }
     return job;
+  }
+
+  /** El PDF listo, junto a las claves de su cola. */
+  private clavePdf(jobId: string) {
+    return `${this.prefijo}:${COLA}:pdf:${jobId}`;
   }
 
   private traducir(estado: string): EstadoTrabajo {
@@ -151,7 +178,7 @@ export class ColaBoletinesService implements OnModuleInit, OnModuleDestroy {
       await job.updateProgress(Math.floor(((i + 1) / estudianteIds.length) * 90));
     }
     const pdf = await generarPdfBoletines(lista);
-    await this.redis.set(clavePdf(job.id as string), pdf, 'EX', DURACION_SEGUNDOS);
+    await this.redis.set(this.clavePdf(job.id as string), pdf, 'EX', DURACION_SEGUNDOS);
     return { total: lista.length };
   }
 }

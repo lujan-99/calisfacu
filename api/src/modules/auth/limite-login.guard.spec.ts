@@ -54,4 +54,24 @@ describe('LimiteLoginGuard (CAL-003)', () => {
     expect(limiteLoginPorMinuto('-2')).toBe(10);
     expect(limiteLoginPorMinuto('25')).toBe(25);
   });
+
+  it('debe agrupar en una sola cuenta las peticiones sin IP conocida', () => {
+    process.env.LIMITE_LOGIN_POR_MINUTO = '1';
+    const guard = new LimiteLoginGuard();
+    const sinIp = contexto(undefined as unknown as string, {});
+    expect(guard.canActivate(sinIp)).toBe(true);
+    expect(() => guard.canActivate(sinIp)).toThrow(HttpException);
+  });
+
+  it('debe olvidar las IP sin intentos recientes cuando el mapa llega a 1000', () => {
+    jest.useFakeTimers();
+    process.env.LIMITE_LOGIN_POR_MINUTO = '1';
+    const guard = new LimiteLoginGuard();
+    const mapa = (guard as unknown as { intentos: Map<string, number[]> }).intentos;
+    for (let i = 0; i < 999; i++) guard.canActivate(contexto(`10.0.${i >> 8}.${i & 255}`, {}));
+    jest.advanceTimersByTime(60_001);
+    guard.canActivate(contexto('9.9.9.9', {})); // reciente: se queda
+    guard.canActivate(contexto('8.8.8.8', {})); // con 1001 entradas limpia las vencidas
+    expect([...mapa.keys()].sort()).toEqual(['8.8.8.8', '9.9.9.9']);
+  });
 });

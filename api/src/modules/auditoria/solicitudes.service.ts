@@ -121,14 +121,13 @@ export class SolicitudesService {
     return this.vista(await this.obtener(this.db.manager, id));
   }
 
-  private async obtener(tx: EntityManager, id: number) {
-    const s = await tx.findOne(SolicitudEdicion, {
+  /** Relee una solicitud que se acaba de crear o resolver: siempre existe (las solicitudes no se borran). */
+  private obtener(tx: EntityManager, id: number) {
+    return tx.findOneOrFail(SolicitudEdicion, {
       where: { id },
       relations: RELACIONES,
       order: { estudiantes: { id: 'ASC' } },
     });
-    if (!s) throw new NotFoundException('La solicitud no existe');
-    return s;
   }
 
   private async vista(s: SolicitudEdicion) {

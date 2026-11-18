@@ -13,7 +13,7 @@ export const IMPORTACION_MAX_FILAS = 1000;
 const ENCABEZADOS = ['Código RUDE', 'Estudiante', 'Nota'];
 
 /** Valor de una celda de exceljs: las fórmulas valen su resultado y el texto enriquecido, su texto. */
-function valorCelda(valor: ExcelJS.CellValue): unknown {
+export function valorCelda(valor: ExcelJS.CellValue): unknown {
   if (valor && typeof valor === 'object') {
     if ('result' in valor) return valor.result;
     if ('richText' in valor) return valor.richText.map((t) => t.text).join('');

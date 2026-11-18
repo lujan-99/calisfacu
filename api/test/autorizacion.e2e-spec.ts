@@ -430,6 +430,24 @@ describe('Inicio de sesión (US-17)', () => {
     expect(b.body.message).toBe(a.body.message);
   });
 
+  it('debe reiniciar los intentos fallidos al iniciar sesión con la contraseña correcta', async () => {
+    const login = (contrasena: string) =>
+      request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email: 'otro@ue.test', contrasena });
+    await login('mala').expect(401);
+    await login('mala').expect(401);
+    const intentos = async () =>
+      (
+        await ds.query<{ intentos_fallidos: number }[]>(
+          `SELECT intentos_fallidos FROM usuarios WHERE email = 'otro@ue.test'`,
+        )
+      )[0].intentos_fallidos;
+    expect(await intentos()).toBeGreaterThanOrEqual(2);
+    await login('Prueba2026!').expect(200);
+    expect(await intentos()).toBe(0);
+  });
+
   it('debe bloquear la cuenta después de 5 intentos fallidos, aun con la contraseña correcta', async () => {
     for (let i = 0; i < 5; i++) {
       await request(app.getHttpServer())

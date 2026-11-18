@@ -281,4 +281,33 @@ describe('Centralización de notas (US-09)', () => {
       .set('Authorization', `Bearer ${tk.secretaria}`)
       .expect(404);
   });
+
+  it('debe responder 404 si el curso no existe', async () => {
+    await http()
+      .get(`/api/centralizador/cursos/99999?trimestreId=${e.t1.id}`)
+      .set('Authorization', `Bearer ${tk.secretaria}`)
+      .expect(404);
+  });
+
+  it('debe mostrar vacío y no centralizar un curso sin materias', async () => {
+    const vacio = await ds
+      .getRepository(Curso)
+      .save({ gestion: e.t1.gestion, nivel: Nivel.PRIMARIA, anioEscolaridad: 2, paralelo: 'Z' });
+    const t2 = await ds
+      .getRepository(Trimestre)
+      .findOneByOrFail({ gestion: { id: e.t1.gestion.id }, numero: 2 });
+    const r = await http()
+      .get(`/api/centralizador/cursos/${vacio.id}?trimestreId=${t2.id}`)
+      .set('Authorization', `Bearer ${tk.secretaria}`)
+      .expect(200);
+    expect(r.body).toMatchObject({ materias: [], filas: [] });
+    const ejecutado = await http()
+      .post(`/api/centralizador/cursos/${vacio.id}/ejecutar`)
+      .set('Authorization', `Bearer ${tk.secretaria}`)
+      .send({ trimestreId: t2.id })
+      .expect(422);
+    expect((ejecutado.body as { message: string }).message).toBe(
+      'El curso no tiene materias: no hay notas que centralizar',
+    );
+  });
 });

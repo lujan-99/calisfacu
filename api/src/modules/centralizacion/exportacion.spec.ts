@@ -128,6 +128,27 @@ describe('Exportación del centralizador (US-09)', () => {
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
   });
 
+  it('debe seguir en otra página con los títulos repetidos si el curso no cabe en una', async () => {
+    const grande = datos();
+    grande.consolidada.filas = Array.from({ length: 70 }, (_, i) => ({
+      numero: i + 1,
+      estudiante: `Estudiante ${i + 1}, Prueba`,
+      notas: [70, 80],
+      promedio: 75,
+      observacion: 'APROBADO',
+    }));
+    const pdf = (await generarPdfPlanilla(grande)).toString('latin1');
+    const paginas = pdf.match(/\/Type \/Page\b/g)?.length ?? 0;
+    const normal = (await generarPdfPlanilla(datos())).toString('latin1').match(/\/Type \/Page\b/g);
+    expect(paginas).toBeGreaterThan(normal?.length ?? 0);
+  });
+
+  it('debe nombrar «Materia» la pestaña de una materia sin caracteres válidos', () => {
+    const d = datos();
+    d.materias[1].nombre = '[*]';
+    expect(hojasPlanilla(d).map((h) => h.nombre)).toContain('Materia');
+  });
+
   it('debe generar un Excel con una pestaña por hoja y las notas como números', async () => {
     const libro = new ExcelJS.Workbook();
     await libro.xlsx.load((await generarExcelPlanilla(datos())) as unknown as ExcelJS.Buffer);

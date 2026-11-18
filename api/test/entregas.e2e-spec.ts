@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { DataSource } from 'typeorm';
+import { Curso, Gestion, Materia, Nivel, Trimestre } from '../src/database/entities';
 import { crearApp, escenario, limpiar, token, type Escenario } from './utils';
 
 interface Entrega {
@@ -131,5 +132,48 @@ describe('Control de entrega de notas (US-10)', () => {
       .set('Authorization', `Bearer ${tk.profesor}`)
       .send({})
       .expect(400);
+  });
+
+  describe('Gestiones incompletas', () => {
+    const nuevaGestion = async (anio: number) => {
+      const actual = await ds
+        .getRepository(Gestion)
+        .findOneOrFail({ where: { id: e.t1.gestion.id }, relations: { unidadEducativa: true } });
+      return ds.getRepository(Gestion).save({ anio, unidadEducativa: actual.unidadEducativa });
+    };
+
+    it('debe mostrar una materia sin profesor, sin actividades y sin estudiantes con ceros', async () => {
+      const gestion = await nuevaGestion(2030);
+      await ds.getRepository(Trimestre).save({ gestion, numero: 1 });
+      const curso = await ds
+        .getRepository(Curso)
+        .save({ gestion, nivel: Nivel.PRIMARIA, anioEscolaridad: 1, paralelo: 'A' });
+      await ds.getRepository(Materia).save({ nombre: 'Música', curso });
+      const r = await control(`?gestionId=${gestion.id}`);
+      expect(r.body).toEqual([
+        expect.objectContaining({
+          materia: 'Música',
+          profesor: 'Sin asignar',
+          profesorId: null,
+          estado: 'PENDIENTE',
+          totalActividades: 0,
+          totalEstudiantes: 0,
+          totalNotasRegistradas: 0,
+        }),
+      ]);
+    });
+
+    it('debe devolver una lista vacía si la gestión no tiene materias', async () => {
+      const gestion = await nuevaGestion(2031);
+      await ds.getRepository(Trimestre).save({ gestion, numero: 1 });
+      expect((await control(`?gestionId=${gestion.id}`)).body).toEqual([]);
+    });
+
+    it('debe responder 404 si la gestión no existe o no tiene trimestres', async () => {
+      const gestion = await nuevaGestion(2032);
+      const secretaria = { Authorization: `Bearer ${tk.secretaria}` };
+      await http().get(`/api/entregas?gestionId=${gestion.id}`).set(secretaria).expect(404);
+      await http().get('/api/entregas?gestionId=99999').set(secretaria).expect(404);
+    });
   });
 });

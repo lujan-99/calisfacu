@@ -8,7 +8,7 @@ Plan de Aseguramiento de Calidad de Software (SQAP)
 
 Conforme a IEEE Std 730-2002, agrupado según las áreas de IEEE Std 730-2014
 
-Equipo L-001 · COM450 Calidad de Software · Universidad San Francisco Xavier · Gestión II/2026 · Versión del plan 1.2
+Equipo L-001 · COM450 Calidad de Software · Universidad San Francisco Xavier · Gestión II/2026 · Versión del plan 1.3
 
 **Tabla 1.** Control del documento
 
@@ -19,8 +19,8 @@ Equipo L-001 · COM450 Calidad de Software · Universidad San Francisco Xavier �
 | Equipo                       | L-001: Lujan (Líder, Arquitecto, Desarrollador backend) y Galvan (Responsable SQA, Desarrollador frontend / Tester)                        |
 | Stack                        | NestJS + TypeScript + TypeORM + PostgreSQL 16 (API) · React + Vite + TypeScript (web) · Jenkins (Multibranch Pipeline) · Render (ADR-0009) |
 | Duración                     | 4 sprints de 1 semana (Semanas 1 a 4)                                                                                                      |
-| Versión y fecha              | 1.2 · 30/10/2026                                                                                                                           |
-| Estado                       | Vigente desde la versión 1.0; en ejecución (Sprint 3)                                                                                      |
+| Versión y fecha              | 1.3 · 17/11/2026                                                                                                                           |
+| Estado                       | Vigente desde la versión 1.0; en ejecución (Sprint 4)                                                                                      |
 | Ubicación                    | docs/sqap/SQAP-CalisFacu.docx y .pdf en el repositorio del proyecto                                                                        |
 
 **Cómo leer este plan.** Cada compromiso de calidad tiene un número, una herramienta que lo hace cumplir y una evidencia que queda archivada. Los números se definen una sola vez, en la Tabla de métricas de la Sección 5 (M01 a M16); las demás secciones se refieren a esas filas. Los datos que el equipo debía completar están en el Anexo F con su estado; desde la versión 1.2 no queda ninguno entre corchetes.
@@ -180,23 +180,23 @@ Documentos que el proyecto produce. Todos se versionan en docs/ del repositorio 
 
 **Tabla 9.** Métricas de calidad M01 a M16
 
-| **Característica 25010**                          | **Métrica y fórmula**                                                                                                       | **Instrumento, condiciones y momento**                                                                                                       | **Objetivo**             | **RNF / riesgo** | **Responsable** |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------- | --------------- |
-| Adecuación funcional (corrección)                 | M01 · % de casos de la tabla de cálculo firmada por el cliente que pasan = casos en verde / casos de la tabla               | Jest (P1, P2), suite calculo.casos.spec.ts; en cada build de Jenkins (PR y main)                                                             | 100 %                    | RNF-01, R02      | Dev (Lujan)     |
-| Adecuación funcional (completitud)                | M02 · % de escenarios E2E críticos que pasan = escenarios en verde / escenarios                                             | Cypress (P4) contra staging con datos sintéticos; en cada build de develop                                                                   | 100 %                    | RNF-02           | Tester (Galvan) |
-| Eficiencia de desempeño (comportamiento temporal) | M03 · p95 del tiempo de respuesta de "generar boletín de un estudiante" = percentil 95                                      | JMeter (P5): 100 usuarios concurrentes, 10 min, ambiente de rendimiento (agente de Jenkins); en cada RC                                      | ≤ 2000 ms                | RNF-03           | Tester (Galvan) |
-| Eficiencia de desempeño (capacidad)               | M04 · Tasa de error bajo carga de "registrar planilla" y "generar boletín" = peticiones fallidas / peticiones               | JMeter (P5), mismas condiciones que M03; en cada RC                                                                                          | \< 1 % en cada operación | RNF-03, R05      | Tester (Galvan) |
-| Mantenibilidad (capacidad de prueba)              | M05 · Cobertura de líneas del código nuevo = líneas nuevas cubiertas / líneas nuevas                                        | Jest (lcov) + SonarQube Cloud (P3); en cada build de develop                                                                                 | ≥ 80 %                   | RNF-05, R03      | SQA (Galvan)    |
-| Mantenibilidad (capacidad de prueba)              | M06 · Cobertura de líneas de cada módulo crítico = líneas cubiertas / líneas del módulo                                     | Jest coverageThreshold por ruta (P1, P2); en cada PR                                                                                         | ≥ 90 % por módulo        | RNF-05, RNF-01   | SQA (Galvan)    |
-| Mantenibilidad (modificabilidad)                  | M07 · Líneas duplicadas en código nuevo = duplicadas / nuevas                                                               | SonarQube Cloud (P3); en cada build de develop                                                                                               | ≤ 3 %                    | RNF-05           | SQA (Galvan)    |
-| Mantenibilidad (analizabilidad)                   | M16 · Errores y advertencias de lint y formato = conteo                                                                     | ESLint --max-warnings=0 y prettier --check; pre-commit y cada PR                                                                             | 0                        | RNF-05           | SQA (Galvan)    |
-| Seguridad (confidencialidad)                      | M08 · Vulnerabilidades altas o críticas = conteo en código nuevo y en dependencias                                          | SonarQube Cloud (Security Rating) + npm audit --audit-level=high + Dependabot; SonarQube en cada build de develop, npm audit en cada build   | 0                        | RNF-04, R06      | SQA (Galvan)    |
-| Seguridad (integridad)                            | M09 · % de rutas protegidas que rechazan con HTTP 403 a un usuario sin permiso = rutas que rechazan / rutas protegidas      | Jest + Supertest contra PostgreSQL, suite autorizacion.e2e-spec.ts (rol, asignación profesor–materia y vínculo padre–estudiante); en cada PR | 100 %                    | RNF-04           | Dev (Lujan)     |
-| Seguridad (no repudio)                            | M15 · % de cambios de nota con registro de auditoría completo (quién, cuándo, valor anterior, valor nuevo, motivo, origen)  | Jest + Supertest, suite auditoria.e2e-spec.ts; en cada PR                                                                                    | 100 %                    | RNF-04           | Dev (Lujan)     |
-| Usabilidad (aprendizaje)                          | M11 · Tasa de éxito de la tarea "registrar las notas de una actividad" sin ayuda = profesores que la completan / profesores | Prueba con 5 profesores que nunca usaron el sistema; Semana 3, día 4                                                                         | ≥ 80 % (4 de 5)          | RNF-06           | Tester (Galvan) |
-| Usabilidad (operabilidad)                         | M12 · Puntaje SUS promedio de los mismos 5 profesores                                                                       | Cuestionario SUS de 10 ítems al terminar M11                                                                                                 | ≥ 68                     | RNF-06           | Tester (Galvan) |
-| Fiabilidad (disponibilidad)                       | M13 · Disponibilidad mensual de producción = (tiempo total − tiempo caído) / tiempo total                                   | UptimeRobot cada 5 min sobre /api/salud; desde el release v1.0                                                                               | ≥ 99,0 %                 | RNF-07           | SQA (Galvan)    |
-| Fiabilidad (recuperabilidad)                      | M14 · RPO y RTO de la base de datos                                                                                         | Respaldo diario cifrado (backup.yml en GitHub Actions); prueba de restauración cada día 5                                                    | RPO ≤ 24 h; RTO ≤ 2 h    | RNF-07, R10      | Dev (Lujan)     |
+| **Característica 25010**                          | **Métrica y fórmula**                                                                                                                                   | **Instrumento, condiciones y momento**                                                                                                                  | **Objetivo**             | **RNF / riesgo** | **Responsable** |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------- | --------------- |
+| Adecuación funcional (corrección)                 | M01 · % de casos de la tabla de cálculo firmada por el cliente que pasan = casos en verde / casos de la tabla                                           | Jest (P1, P2), suite calculo.casos.spec.ts; en cada build de Jenkins (PR y main)                                                                        | 100 %                    | RNF-01, R02      | Dev (Lujan)     |
+| Adecuación funcional (completitud)                | M02 · % de escenarios E2E críticos que pasan = escenarios en verde / escenarios                                                                         | Cypress (P4) contra staging con datos sintéticos; en cada build de develop                                                                              | 100 %                    | RNF-02           | Tester (Galvan) |
+| Eficiencia de desempeño (comportamiento temporal) | M03 · p95 del tiempo de respuesta de "generar boletín de un estudiante" = percentil 95                                                                  | JMeter (P5): 100 usuarios concurrentes, 10 min, ambiente de rendimiento (agente de Jenkins); en cada RC                                                 | ≤ 2000 ms                | RNF-03           | Tester (Galvan) |
+| Eficiencia de desempeño (capacidad)               | M04 · Tasa de error bajo carga de "registrar planilla" y "generar boletín" = peticiones fallidas / peticiones                                           | JMeter (P5), mismas condiciones que M03; en cada RC                                                                                                     | \< 1 % en cada operación | RNF-03, R05      | Tester (Galvan) |
+| Mantenibilidad (capacidad de prueba)              | M05 · Cobertura de líneas del código nuevo = líneas nuevas cubiertas / líneas nuevas                                                                    | Jest (lcov) + SonarQube Cloud (P3); en cada build de develop y en cada PR                                                                               | ≥ 80 %                   | RNF-05, R03      | SQA (Galvan)    |
+| Mantenibilidad (capacidad de prueba)              | M06 · Cobertura de cada módulo crítico = líneas, ramas, funciones y sentencias cubiertas / totales del módulo; y cobertura de ramas del resto de la API | Jest coverageThreshold por ruta (P1, P2); en cada PR                                                                                                    | ≥ 90 % por módulo        | RNF-05, RNF-01   | SQA (Galvan)    |
+| Mantenibilidad (modificabilidad)                  | M07 · Líneas duplicadas en código nuevo = duplicadas / nuevas                                                                                           | SonarQube Cloud (P3); en cada build de develop y en cada PR                                                                                             | ≤ 3 %                    | RNF-05           | SQA (Galvan)    |
+| Mantenibilidad (analizabilidad)                   | M16 · Errores y advertencias de lint y formato = conteo                                                                                                 | ESLint --max-warnings=0 y prettier --check; pre-commit y cada PR                                                                                        | 0                        | RNF-05           | SQA (Galvan)    |
+| Seguridad (confidencialidad)                      | M08 · Vulnerabilidades altas o críticas = conteo en código nuevo y en dependencias                                                                      | SonarQube Cloud (Security Rating) + npm audit --audit-level=high + Dependabot; SonarQube en cada build de develop y en cada PR, npm audit en cada build | 0                        | RNF-04, R06      | SQA (Galvan)    |
+| Seguridad (integridad)                            | M09 · % de rutas protegidas que rechazan con HTTP 403 a un usuario sin permiso = rutas que rechazan / rutas protegidas                                  | Jest + Supertest contra PostgreSQL, suite autorizacion.e2e-spec.ts (rol, asignación profesor–materia y vínculo padre–estudiante); en cada PR            | 100 %                    | RNF-04           | Dev (Lujan)     |
+| Seguridad (no repudio)                            | M15 · % de cambios de nota con registro de auditoría completo (quién, cuándo, valor anterior, valor nuevo, motivo, origen)                              | Jest + Supertest, suite auditoria.e2e-spec.ts; en cada PR                                                                                               | 100 %                    | RNF-04           | Dev (Lujan)     |
+| Usabilidad (aprendizaje)                          | M11 · Tasa de éxito de la tarea "registrar las notas de una actividad" sin ayuda = profesores que la completan / profesores                             | Prueba con 5 profesores que nunca usaron el sistema; Semana 3, día 4                                                                                    | ≥ 80 % (4 de 5)          | RNF-06           | Tester (Galvan) |
+| Usabilidad (operabilidad)                         | M12 · Puntaje SUS promedio de los mismos 5 profesores                                                                                                   | Cuestionario SUS de 10 ítems al terminar M11                                                                                                            | ≥ 68                     | RNF-06           | Tester (Galvan) |
+| Fiabilidad (disponibilidad)                       | M13 · Disponibilidad mensual de producción = (tiempo total − tiempo caído) / tiempo total                                                               | UptimeRobot cada 5 min sobre /api/salud; desde el release v1.0                                                                                          | ≥ 99,0 %                 | RNF-07           | SQA (Galvan)    |
+| Fiabilidad (recuperabilidad)                      | M14 · RPO y RTO de la base de datos                                                                                                                     | Respaldo diario cifrado (backup.yml en GitHub Actions); prueba de restauración cada día 5                                                               | RPO ≤ 24 h; RTO ≤ 2 h    | RNF-07, R10      | Dev (Lujan)     |
 
 Seis características de ISO/IEC 25010 con al menos dos métricas cada una. M01 a M09 conservan el número que tenían en la versión 0.2 del plan y las métricas nuevas van de M11 a M16 (M10 no se asigna); así un identificador nunca cambia de significado entre versiones.
 
@@ -204,38 +204,42 @@ Seis características de ISO/IEC 25010 con al menos dos métricas cada una. M01 
 
 **Tabla 10.** Dónde se configura cada umbral
 
-| **Métrica**      | **Dónde se hace cumplir**                            | **Configuración**                                                              |
-| ---------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------ |
-| M01 · 100 %      | Jenkinsfile, etapa Pruebas › API                     | npm run -w api test:cov + paso junit: el build falla si un caso falla          |
-| M02 · 100 %      | Jenkinsfile, etapa E2E (rama develop)                | npx cypress run: código de salida distinto de 0 si falla un escenario          |
-| M03 · ≤ 2000 ms  | Jenkinsfile, etapa Rendimiento (etiquetas v\*-rc.\*) | jq -e ".Total.pct2ResTime \<= 2000" perf/boletin/statistics.json               |
-| M04 · \< 1 %     | Jenkinsfile, etapa Rendimiento                       | jq -e ".Total.errorPct \< 1" sobre perf/boletin/ y perf/planilla/              |
-| M05 · ≥ 80 %     | Quality Gate "Sonar way" de SonarQube Cloud          | Coverage on New Code is less than 80.0                                         |
-| M06 · ≥ 90 %     | api/jest.config.ts                                   | coverageThreshold con lines: 90 para cada ruta de la Tabla 4                   |
-| M07 · ≤ 3 %      | Quality Gate "Sonar way"                             | Duplicated Lines (%) on New Code is greater than 3.0                           |
-| M08 · 0          | Quality Gate + etapa Dependencias                    | Security Rating on New Code is worse than A · npm audit --audit-level=high     |
-| M09 · 100 %      | Jenkinsfile, etapa Pruebas › API                     | Suite autorizacion.e2e-spec.ts dentro de npm run -w api test:cov               |
-| M11, M12         | Acta de la prueba de usabilidad                      | Planilla de resultados en docs/evidencias/usabilidad/                          |
-| M13 · ≥ 99,0 %   | UptimeRobot                                          | Intervalo de 5 minutos sobre /api/salud; alerta por correo a ambos integrantes |
-| M14 · 24 h / 2 h | backup.yml (GitHub Actions)                          | cron 0 7 \* \* \* (03:00 en Bolivia) y job restaurar cada día 5                |
-| M15 · 100 %      | Jenkinsfile, etapa Pruebas › API                     | Suite auditoria.e2e-spec.ts dentro de npm run -w api test:cov                  |
-| M16 · 0          | Jenkinsfile, etapa Lint + pre-commit                 | eslint . --max-warnings=0 y prettier --check .                                 |
+| **Métrica**      | **Dónde se hace cumplir**                            | **Configuración**                                                                                                    |
+| ---------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| M01 · 100 %      | Jenkinsfile, etapa Pruebas › API                     | npm run -w api test:cov + paso junit: el build falla si un caso falla                                                |
+| M02 · 100 %      | Jenkinsfile, etapa E2E (rama develop)                | npx cypress run: código de salida distinto de 0 si falla un escenario                                                |
+| M03 · ≤ 2000 ms  | Jenkinsfile, etapa Rendimiento (etiquetas v\*-rc.\*) | jq -e ".Total.pct2ResTime \<= 2000" perf/boletin/statistics.json                                                     |
+| M04 · \< 1 %     | Jenkinsfile, etapa Rendimiento                       | jq -e ".Total.errorPct \< 1" sobre perf/boletin/ y perf/planilla/                                                    |
+| M05 · ≥ 80 %     | Quality Gate "Sonar way" de SonarQube Cloud          | Coverage on New Code is less than 80.0                                                                               |
+| M06 · ≥ 90 %     | api/jest.config.ts                                   | coverageThreshold con lines, branches, functions y statements: 90 para cada ruta de la Tabla 4 y branches: 90 global |
+| M07 · ≤ 3 %      | Quality Gate "Sonar way"                             | Duplicated Lines (%) on New Code is greater than 3.0                                                                 |
+| M08 · 0          | Quality Gate + etapa Dependencias                    | Security Rating on New Code is worse than A · npm audit --audit-level=high                                           |
+| M09 · 100 %      | Jenkinsfile, etapa Pruebas › API                     | Suite autorizacion.e2e-spec.ts dentro de npm run -w api test:cov                                                     |
+| M11, M12         | Acta de la prueba de usabilidad                      | Planilla de resultados en docs/evidencias/usabilidad/                                                                |
+| M13 · ≥ 99,0 %   | UptimeRobot                                          | Intervalo de 5 minutos sobre /api/salud; alerta por correo a ambos integrantes                                       |
+| M14 · 24 h / 2 h | backup.yml (GitHub Actions)                          | cron 0 7 \* \* \* (03:00 en Bolivia) y job restaurar cada día 5                                                      |
+| M15 · 100 %      | Jenkinsfile, etapa Pruebas › API                     | Suite auditoria.e2e-spec.ts dentro de npm run -w api test:cov                                                        |
+| M16 · 0          | Jenkinsfile, etapa Lint + pre-commit                 | eslint . --max-warnings=0 y prettier --check .                                                                       |
 
 **Fragmentos de configuración** (archivos completos en el Anexo C):
 
-> // api/jest.config.ts (fragmento): M06, cobertura de los módulos críticos
+> // api/jest.config.ts (fragmento): M06, cobertura de los módulos críticos y ramas de la API
+>
+> const MODULO_CRITICO = { lines: 90, branches: 90, functions: 90, statements: 90 };
 >
 > coverageThreshold: {
 >
-> './src/modules/notas/': { lines: 90 },
+> global: { branches: 90 }, // ramas del resto de la API
 >
-> './src/modules/calculo/': { lines: 90 },
+> './src/modules/notas/': MODULO_CRITICO,
 >
-> './src/modules/auditoria/': { lines: 90 },
+> './src/modules/calculo/': MODULO_CRITICO,
 >
-> './src/modules/auth/': { lines: 90 },
+> './src/modules/auditoria/': MODULO_CRITICO,
 >
-> './src/modules/familias/': { lines: 90 },
+> './src/modules/auth/': MODULO_CRITICO,
+>
+> './src/modules/familias/': MODULO_CRITICO,
 >
 > },
 >
@@ -337,7 +341,7 @@ Estrategia por nivel. Cada criterio de aceptación de la hoja Criterios de acept
 | Sistema     | E2E con Cypress contra staging (M02); carga con JMeter en el ambiente de rendimiento (M03, M04); análisis de seguridad (M08)                                 | Tester (Galvan)                                  | Smoke test en verde con el commit correcto | 100 % de escenarios E2E; p95 del boletín ≤ 2000 ms; tasa de error \< 1 %; 0 vulnerabilidades altas o críticas |
 | Aceptación  | Escenarios del cliente sobre las historias del sprint; prueba de usabilidad con 5 profesores nuevos y SUS (M11, M12)                                         | Líder (Lujan) con el cliente; usabilidad: Tester | Pruebas de sistema aprobadas               | 0 defectos S1 o S2 abiertos; ≥ 4 de 5 profesores completan la tarea; SUS ≥ 68; acta firmada                   |
 
-**Cobertura mínima global y por módulo crítico:** código nuevo de todo el repositorio ≥ 80 % de líneas, medido por SonarQube Cloud (M05); cada módulo crítico de la Tabla 4 ≥ 90 % de líneas, exigido por Jest (M06).
+**Cobertura mínima global y por módulo crítico:** código nuevo de todo el repositorio ≥ 80 % de líneas, medido por SonarQube Cloud (M05); cada módulo crítico de la Tabla 4 ≥ 90 % de líneas, ramas, funciones y sentencias, y el resto de la API ≥ 90 % de ramas, exigido por Jest (M06).
 
 La integración usa PostgreSQL real y no una base en memoria ni SQLite, porque las diferencias de tipos (numeric, timestamptz), collation y restricciones dejarían pasar defectos que solo aparecen en producción.
 
@@ -447,7 +451,7 @@ El servicio gratuito de Render se suspende tras 15 minutos sin tráfico y tarda 
 
 **Figura 3.** Etapas del Jenkinsfile y métricas que hace cumplir cada una
 
-**Por qué SonarQube Cloud.** La edición Community de SonarQube no analiza pull requests ni ramas; como M05, M07 y M08 se miden "en cada PR", se usa SonarQube Cloud, gratuito para repositorios públicos. El scanner corre con -Dsonar.qualitygate.wait=true, de modo que la etapa espera el resultado del Quality Gate sin necesitar un webhook hacia el Jenkins local. El plan gratuito no permite asignar un Quality Gate propio al proyecto, así que se usa el integrado "Sonar way": sus condiciones sobre el código nuevo incluyen las tres del plan con los mismos umbrales (cobertura menor que 80 %, duplicación mayor que 3 % y seguridad peor que A) y además exigen confiabilidad y mantenibilidad A y el 100 % de los security hotspots revisados. Ese plan, además, solo analiza la rama principal del proyecto, que en SonarQube Cloud es develop: el análisis corre en cada build de develop, donde se trabaja (ADR-0008), y el PR de release a main se apoya en el Quality Gate del último commit de develop.
+**Por qué SonarQube Cloud.** La edición Community de SonarQube no analiza pull requests ni ramas; como M05, M07 y M08 se miden "en cada PR", se usa SonarQube Cloud, gratuito para repositorios públicos. El scanner corre con -Dsonar.qualitygate.wait=true, de modo que la etapa espera el resultado del Quality Gate sin necesitar un webhook hacia el Jenkins local. El plan gratuito no permite asignar un Quality Gate propio al proyecto, así que se usa el integrado "Sonar way": sus condiciones sobre el código nuevo incluyen las tres del plan con los mismos umbrales (cobertura menor que 80 %, duplicación mayor que 3 % y seguridad peor que A) y además exigen confiabilidad y mantenibilidad A y el 100 % de los security hotspots revisados. Como el repositorio es público, SonarQube Cloud analiza sin costo la rama develop y cada pull request: la etapa Análisis estático corre en cada build de develop (donde se trabaja, ADR-0008) y en cada PR, incluido el de release a main, y no se puede desactivar con una variable (auditoría AUD-CALISFACU-2026-001, NC-05).
 
 **Técnicas:** TDD obligatorio en los cinco módulos críticos; BDD ligero, porque los criterios Dado/Cuando/Entonces se convierten en nombres de pruebas; revisión de cada commit de develop y del PR de release a main (Sección 6, ADR-0008); análisis estático en cada build; integración continua con despliegue continuo a staging; pair programming de una hora por semana sobre los módulos críticos para transferir conocimiento (mitigación de R01). Marco de trabajo: Scrum adaptado a sprints de una semana (planificación el día 1, revisión y retrospectiva el día 5).
 
@@ -779,6 +783,7 @@ Cualquier integrante propone un cambio con un pull request que modifica docs/sqa
 | 1.0         | 12/10/2026 | Consolidado: portada, control del documento, índice, listas de tablas y figuras, agrupación según IEEE 730-2014 y Anexos A a F.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Lujan     | Galvan      |
 | 1.1         | 13/10/2026 | Secciones 3, 6, 8, 9 y 10.2: se trabaja directo en develop y la revisión de código pasa a ser revisión de commits; main sigue protegida por el PR de release (ADR-0008). Secciones 1, 7, 10, 11 y Anexo C: la web se despliega en Render y no en Vercel, y el despliegue continuo a staging funciona desde el Sprint 1 (ADR-0009).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Lujan     | Galvan      |
 | 1.2         | 30/10/2026 | Revisión de consistencia antes del cierre del Sprint 3. Sección 1, Anexo B y Anexo C: familias (vínculo padre–estudiante, US-20 y consulta del padre de US-11) pasa a ser módulo crítico y entra al coverageThreshold de M06. Sección 11: pdfkit reemplaza a pdfmake y se agrega ioredis. Sección 15 y Anexo F: los pendientes de reglas se cierran con las decisiones D1 a D20. matrices-sqap.xlsx, hoja Métricas: la columna "Dónde se configura" nombra las etapas del Jenkinsfile y no workflows de GitHub Actions que no existen, y M02 se mide en cada build de develop, como dice la Tabla 9. Tabla 1, Sección 3 y Anexo F: cliente piloto, la Unidad Educativa Nazareno, representada por la directora Fabiana Parrado y la profesora Fatima Carreño. Sección 1 y Anexo F: el docente aprobó US-17 a US-20 y dejar los pagos fuera. Sección 9 y 12: el monitor de M13 es UptimeRobot y el equipo se comunica por WhatsApp y Discord. Sección 10: develop es la rama por defecto en GitHub; rulesets de main y develop con el administrador como única excepción en main; respaldos de staging hasta que exista producción (primera restauración: 19 tablas, RTO 1 s) y prueba de restauración cada viernes. Secciones 8, 11 y 14: CAL-001 y CAL-002 comparten causa (automatizaciones que fallan sin que nadie lo note) y se registra el riesgo R15; helmet entra en la Tabla 24 por la revisión OWASP del Sprint 3. Secciones 5 y 9 y Anexo C: SonarQube Cloud se conectó el 30/10/2026 (T-030); el Quality Gate es "Sonar way", porque el plan gratuito no permite uno propio, y contiene las condiciones de M05, M07 y M08 con los mismos umbrales; como el plan gratuito solo analiza la rama principal, esta es develop y M05, M07 y M08 se miden en cada build de develop. | Lujan     | Galvan      |
+| 1.3         | 17/11/2026 | Respuesta a la auditoría AUD-CALISFACU-2026-001 (11/11/2026). Sección 5 y Anexo C.4: M06 exige líneas, ramas, funciones y sentencias ≥ 90 % en cada módulo crítico y ramas ≥ 90 % en el resto de la API (NC-02). Secciones 5 y 9: SonarQube Cloud corre en develop y en cada pull request, sin la variable SONAR_HABILITADO (NC-05). Anexo C.1: copia sincronizada con el Jenkinsfile vigente: failFast, SonarQube en los PR, JWT_SECRET aleatorio y verificación de los datos de seed:perf antes de JMeter (NC-04, NC-05, OBS-01). Anexo C.2: la web de staging está en Render, no en Vercel (OBS-03).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Lujan     | Galvan      |
 
 Rige desde la versión 1.0, antes del inicio de la semana 1. Las versiones 0.2 a 0.13 se registran por separado para que cada corrección sea identificable, como pide la Práctica 7.
 
@@ -837,12 +842,11 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 
 **C.1 Jenkinsfile**
 
-> **Nota (versión 1.1):** la copia de este anexo es la de la versión 1.0. La vigente es el `Jenkinsfile` de la raíz del
-> repositorio (aprobación independiente, despliegue en Render y SonarQube condicionado a `SONAR_HABILITADO`).
+> **Nota (versión 1.3):** copia del Jenkinsfile vigente de la raíz del repositorio, sincronizada tras la auditoría AUD-CALISFACU-2026-001 (OBS-01): despliegue en Render, aprobación independiente, failFast en las pruebas, SonarQube obligatorio en develop y en cada pull request, JWT_SECRET aleatorio y verificación de los datos de rendimiento. Si alguna vez difieren, manda el archivo del repositorio.
 
 > // Jenkinsfile — job Multibranch Pipeline "calisfacu" (ramas, pull requests y etiquetas).
 >
-> // Flujo de ramas (docs/desarrollo/flujo-git.md): feature/\* y fix/\* → develop (staging) → main (producción).
+> // Flujo de ramas (docs/desarrollo/flujo-git.md, ADR-0008): develop (staging, en cada push) → main (producción).
 >
 > pipeline {
 >
@@ -868,7 +872,7 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > PGPASSWORD = 'calis'
 >
-> DB_NAME = "ci\_\${env.BUILD_TAG.replaceAll('\[^A-Za-z0-9\]', '\_').toLowerCase()}"
+> DB_NAME = "ci_\${env.BUILD_TAG.replaceAll('\[^A-Za-z0-9\]', '_').toLowerCase()}"
 >
 > DATABASE_URL = "postgresql://calis:calis@postgres-ci:5432/\${env.DB_NAME}"
 >
@@ -888,6 +892,8 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > stage('Pruebas') {
 >
+> failFast true // Práctica 6: si falla API o Web, se detiene la otra (NC-05)
+>
 > parallel {
 >
 > stage('API') { // M01, M06, M09, M15
@@ -900,6 +906,12 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > // Incluye calculo.casos (M01), autorizacion (M09), auditoria (M15) y coverageThreshold (M06).
 >
+> // Práctica 7, barrera de cobertura: api/jest.config.ts exige líneas, ramas, funciones y sentencias ≥ 90 %
+>
+> // en cada módulo crítico y ramas ≥ 90 % en toda la API; si alguna baja, este comando falla y el build
+>
+> // se detiene aquí (NC-02 y NC-05 de la auditoría AUD-CALISFACU-2026-001).
+>
 > sh 'npm run -w api test:cov'
 >
 > }
@@ -909,6 +921,8 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 > always {
 >
 > junit 'api/reports/\*.xml' // build sano: informe publicado
+>
+> archiveArtifacts artifacts: 'api/coverage/coverage-summary.json', allowEmptyArchive: true
 >
 > sh 'dropdb --if-exists "\$DB_NAME"'
 >
@@ -936,7 +950,7 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > sh 'npm audit --audit-level=high'
 >
-> sh 'npx license-checker --production --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD"'
+> sh 'npx license-checker --production --excludePrivatePackages --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD"'
 >
 > }
 >
@@ -944,7 +958,11 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > stage('Análisis estático') { // M05, M07, M08: Quality Gate "Sonar way"
 >
-> when { not { buildingTag() } }
+> // Práctica 8 (NC-05): obligatorio en develop y en cada pull request, sin bandera para apagarlo. Sin la credencial
+>
+> // sonar-token el build falla. El repositorio es público: SonarQube Cloud analiza sus ramas y PR sin costo.
+>
+> when { anyOf { branch 'develop'; changeRequest() } }
 >
 > steps {
 >
@@ -952,13 +970,21 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > script {
 >
-> def destino = env.CHANGE_ID ?
+> if (env.CHANGE_ID) { // pull request: Quality Gate sobre el código nuevo del PR
 >
-> "-Dsonar.pullrequest.key=\${env.CHANGE_ID} -Dsonar.pullrequest.branch=\${env.CHANGE_BRANCH} -Dsonar.pullrequest.base=\${env.CHANGE_TARGET}" :
+> sh '''sonar-scanner -Dsonar.qualitygate.wait=true \\
 >
-> "-Dsonar.branch.name=\${env.BRANCH_NAME}"
+> -Dsonar.pullrequest.key="\$CHANGE_ID" \\
 >
-> sh "sonar-scanner -Dsonar.qualitygate.wait=true \${destino}"
+> -Dsonar.pullrequest.branch="\$CHANGE_BRANCH" \\
+>
+> -Dsonar.pullrequest.base="\$CHANGE_TARGET"'''
+>
+> } else {
+>
+> sh 'sonar-scanner -Dsonar.qualitygate.wait=true' // rama principal del proyecto (develop)
+>
+> }
 >
 > }
 >
@@ -988,17 +1014,37 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > steps {
 >
-> withCredentials(\[string(credentialsId: 'render-hook-staging', variable: 'HOOK'),
+> // Variables globales de Jenkins (jenkins/README.md, sección 3): sin ellas fallarían el smoke test y E2E.
 >
-> string(credentialsId: 'vercel-token', variable: 'VERCEL_TOKEN'),
+> script {
 >
-> string(credentialsId: 'vercel-org-id', variable: 'VERCEL_ORG_ID'),
+> \['STAGING_API_URL', 'STAGING_WEB_URL'\].each { v -\>
 >
-> string(credentialsId: 'vercel-project-id', variable: 'VERCEL_PROJECT_ID')\]) {
+> if (!env."\${v}") { error "Falta la variable \${v} en jenkins/.env" }
 >
-> sh 'curl -fsS -X POST "\$HOOK&ref=\$GIT_COMMIT"'
+> }
 >
-> sh 'cd web && npx vercel deploy --yes --token="\$VERCEL_TOKEN"'
+> }
+>
+> // API y web en Render (render.yaml, ADR-0009): cada Deploy Hook construye exactamente este commit.
+>
+> withCredentials(\[string(credentialsId: 'render-hook-staging', variable: 'HOOK_API'),
+>
+> string(credentialsId: 'render-hook-web-staging', variable: 'HOOK_WEB')\]) {
+>
+> sh '''
+>
+> for h in "\$HOOK_API" "\$HOOK_WEB"; do
+>
+> case "\$h" in https://api.render.com/deploy/\*) ;; \*) echo "Deploy Hook sin configurar: ver jenkins/secretos/ (docs/desarrollo/despliegue.md)"; exit 1 ;; esac
+>
+> done
+>
+> curl -fsS -X POST "\$HOOK_API&ref=\$GIT_COMMIT"
+>
+> curl -fsS -X POST "\$HOOK_WEB&ref=\$GIT_COMMIT"
+>
+> '''
 >
 > }
 >
@@ -1020,9 +1066,13 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > steps {
 >
+> // El espacio de trabajo se reutiliza: sin borrar, el informe junit-\[hash\].xml de un build anterior se sumaría a este.
+>
+> sh 'rm -rf e2e/reports e2e/cypress/screenshots e2e/cypress/videos'
+>
 > sh '''npx cypress run --project e2e --config baseUrl="\$STAGING_WEB_URL" --env apiUrl="\$STAGING_API_URL" \\
 >
-> --reporter junit --reporter-options "mochaFile=e2e/reports/junit-\[hash\].xml"'''
+> --reporter junit --reporter-options "mochaFile=reports/junit-\[hash\].xml"'''
 >
 > }
 >
@@ -1046,21 +1096,27 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > environment {
 >
-> DATABASE_URL = "postgresql://calis:calis@postgres-ci:5432/\${env.DB_NAME}\_perf"
->
-> JWT_SECRET = 'solo-para-la-prueba-de-carga'
+> DATABASE_URL = "postgresql://calis:calis@postgres-ci:5432/\${env.DB_NAME}_perf"
 >
 > NODE_ENV = 'perf'
+>
+> LIMITE_LOGIN_POR_MINUTO = '0' // CAL-003: los 100 usuarios de JMeter entran desde una IP
 >
 > }
 >
 > steps {
 >
-> sh 'createdb "\${DB_NAME}\_perf" && npm run -w api db:migrate && npm run -w api seed:perf'
+> sh 'createdb "\${DB_NAME}_perf" && npm run -w api db:migrate && npm run -w api seed:perf'
 >
-> sh 'npm run -w api build && (node api/dist/main.js \> api.log 2\>&1 & echo \$! \> api.pid)'
+> // JWT_SECRET aleatorio en cada corrida: no queda escrito en el repositorio ni se reutiliza (OWASP A05, R12).
+>
+> sh '''npm run -w api build && (JWT_SECRET="\$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" \\
+>
+> node api/dist/main.js \> api.log 2\>&1 & echo \$! \> api.pid)'''
 >
 > sh './scripts/esperar-salud.sh http://localhost:3000/api/salud'
+>
+> sh './scripts/verificar-datos-perf.sh http://localhost:3000/api' // NC-04: sin seed:perf, la mitad sería 404
 >
 > sh '''
 >
@@ -1082,7 +1138,7 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > always {
 >
-> sh 'kill "\$(cat api.pid)" \|\| true; dropdb --if-exists "\${DB_NAME}\_perf"'
+> sh 'kill "\$(cat api.pid)" \|\| true; dropdb --if-exists "\${DB_NAME}_perf"'
 >
 > archiveArtifacts artifacts: 'perf/\*\*, api.log', allowEmptyArchive: true
 >
@@ -1094,13 +1150,37 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > stage('Aprobar producción') {
 >
-> when { tag pattern: 'v\\d+\\.\\d+\\.\\d+', comparator: 'REGEXP' }
+> when { tag pattern: 'v\\\\d+\\\\.\\\\d+\\\\.\\\\d+', comparator: 'REGEXP' }
 >
 > steps {
 >
-> input message: '¿Desplegar a producción? Aprueba quien NO creó la etiqueta.',
+> script {
 >
-> ok: 'Aprobar', submitter: 'lujan,galvan'
+> // Independencia (SQAP, Sección 3): aprueba quien NO creó la etiqueta. Exige etiquetas anotadas
+>
+> // (git tag -a), porque solo esas guardan quién las creó. El usuario de Jenkins (lujan o galvan)
+>
+> // debe aparecer en el nombre o el correo de Git de esa persona.
+>
+> def autor = sh(script: "git for-each-ref --format='%(taggername) %(taggeremail)' refs/tags/\${env.TAG_NAME}",
+>
+> returnStdout: true).trim().toLowerCase()
+>
+> if (!autor) { error "La etiqueta \${env.TAG_NAME} no es anotada: créela con git tag -a" }
+>
+> def aprobador = input message: "¿Desplegar \${env.TAG_NAME} a producción? Aprueba quien NO creó la etiqueta (\${autor}).",
+>
+> ok: 'Aprobar', submitter: 'lujan,galvan', submitterParameter: 'APROBADOR'
+>
+> if (autor.contains(aprobador.toLowerCase())) {
+>
+> error "\${aprobador} creó la etiqueta y no puede aprobar su propio despliegue"
+>
+> }
+>
+> echo "Aprobado por \${aprobador}; etiqueta creada por \${autor}"
+>
+> }
 >
 > }
 >
@@ -1108,13 +1188,17 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > stage('Deploy producción') {
 >
-> when { tag pattern: 'v\\d+\\.\\d+\\.\\d+', comparator: 'REGEXP' }
+> when { tag pattern: 'v\\\\d+\\\\.\\\\d+\\\\.\\\\d+', comparator: 'REGEXP' }
 >
 > steps {
 >
-> withCredentials(\[string(credentialsId: 'render-hook-prod', variable: 'HOOK')\]) {
+> withCredentials(\[string(credentialsId: 'render-hook-prod', variable: 'HOOK_API'),
 >
-> sh 'curl -fsS -X POST "\$HOOK&ref=\$GIT_COMMIT"'
+> string(credentialsId: 'render-hook-web-prod', variable: 'HOOK_WEB')\]) {
+>
+> sh 'curl -fsS -X POST "\$HOOK_API&ref=\$GIT_COMMIT"'
+>
+> sh 'curl -fsS -X POST "\$HOOK_WEB&ref=\$GIT_COMMIT"'
 >
 > }
 >
@@ -1208,7 +1292,7 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > STAGING_API_URL: "https://\<api-staging\>.onrender.com"
 >
-> STAGING_WEB_URL: "https://\<web-staging\>.vercel.app"
+> STAGING_WEB_URL: "https://\<web-staging\>.onrender.com"
 >
 > depends_on: \[postgres-ci, redis-ci\]
 >
@@ -1276,9 +1360,17 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 
 > // api/jest.config.ts
 >
+> // Pruebas de la API (SQAP, Sección 7).
+>
+> // - unit: \*.spec.ts junto al código; no necesitan base de datos (pre-push y \`npm test\`).
+>
+> // - e2e: test/\*.e2e-spec.ts contra PostgreSQL real (DATABASE_URL).
+>
+> // \`npm run test:cov\` ejecuta ambos proyectos y exige la cobertura de M06 sobre el resultado combinado.
+>
 > import type { Config } from 'jest';
 >
-> const config: Config = {
+> const comun = {
 >
 > preset: 'ts-jest',
 >
@@ -1286,25 +1378,103 @@ Estos archivos son la versión inicial que se crea en la semana 1 (tareas de inf
 >
 > rootDir: '.',
 >
+> moduleFileExtensions: \['ts', 'js', 'json'\],
+>
+> };
+>
+> const MODULO_CRITICO = { lines: 90, branches: 90, functions: 90, statements: 90 };
+>
+> const config: Config = {
+>
+> projects: \[
+>
+> {
+>
+> ...comun,
+>
+> displayName: 'unit',
+>
 > testMatch: \['\<rootDir\>/src/\*\*/\*.spec.ts'\],
 >
-> collectCoverageFrom: \['src/\*\*/\*.ts', '!src/\*\*/\*.module.ts', '!src/main.ts'\],
->
-> coverageReporters: \['lcov', 'text-summary', 'cobertura'\],
->
-> coverageThreshold: { // M06: el mismo 90 de la Tabla de métricas
->
-> './src/modules/notas/': { lines: 90 },
->
-> './src/modules/calculo/': { lines: 90 },
->
-> './src/modules/auditoria/': { lines: 90 },
->
-> './src/modules/auth/': { lines: 90 },
->
-> './src/modules/familias/': { lines: 90 },
+> setupFiles: \['\<rootDir\>/test/env.ts'\],
 >
 > },
+>
+> {
+>
+> ...comun,
+>
+> displayName: 'e2e',
+>
+> testMatch: \['\<rootDir\>/test/\*\*/\*.e2e-spec.ts'\],
+>
+> globalSetup: '\<rootDir\>/test/global-setup.ts',
+>
+> setupFiles: \['\<rootDir\>/test/env.ts'\],
+>
+> },
+>
+> \],
+>
+> collectCoverageFrom: \[
+>
+> 'src/\*\*/\*.ts',
+>
+> '!src/\*\*/\*.module.ts',
+>
+> '!src/main.ts',
+>
+> '!src/\*\*/\*.spec.ts',
+>
+> '!src/\*\*/\*.dto.ts',
+>
+> '!src/database/migrations/\*\*',
+>
+> '!src/database/seed.ts',
+>
+> '!src/database/data-source.ts',
+>
+> '!src/database/reiniciar.ts',
+>
+> \],
+>
+> // Las suites e2e comparten una sola base de datos: se ejecutan de a una.
+>
+> maxWorkers: 1,
+>
+> // json-summary: coverage/coverage-summary.json, que Jenkins archiva con el informe de cobertura.
+>
+> coverageReporters: \['lcov', 'text-summary', 'cobertura', 'json-summary'\],
+>
+> // M06 (SQAP, Sección 5): líneas, ramas, funciones y sentencias ≥ 90 % en cada módulo crítico, y ramas ≥ 90 % en
+>
+> // toda la API (auditoría AUD-CALISFACU-2026-001, NC-02). Si alguna baja, \`test:cov\` termina con error y el build
+>
+> // de Jenkins se detiene. El 80 % en código nuevo (M05) lo exige el Quality Gate de SonarQube Cloud.
+>
+> coverageThreshold: {
+>
+> global: { branches: 90 },
+>
+> './src/modules/notas/': MODULO_CRITICO,
+>
+> './src/modules/calculo/': MODULO_CRITICO,
+>
+> './src/modules/auditoria/': MODULO_CRITICO,
+>
+> './src/modules/auth/': MODULO_CRITICO,
+>
+> './src/modules/familias/': MODULO_CRITICO,
+>
+> },
+>
+> reporters: \[
+>
+> 'default',
+>
+> \['jest-junit', { outputDirectory: 'reports', outputName: 'junit-api.xml' }\],
+>
+> \],
 >
 > };
 >

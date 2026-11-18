@@ -11,6 +11,8 @@ const comun = {
   moduleFileExtensions: ['ts', 'js', 'json'],
 };
 
+const MODULO_CRITICO = { lines: 90, branches: 90, functions: 90, statements: 90 };
+
 const config: Config = {
   projects: [
     {
@@ -40,15 +42,18 @@ const config: Config = {
   ],
   // Las suites e2e comparten una sola base de datos: se ejecutan de a una.
   maxWorkers: 1,
-  coverageReporters: ['lcov', 'text-summary', 'cobertura'],
+  // json-summary: coverage/coverage-summary.json, que Jenkins archiva con el informe de cobertura.
+  coverageReporters: ['lcov', 'text-summary', 'cobertura', 'json-summary'],
+  // M06 (SQAP, Sección 5): líneas, ramas, funciones y sentencias ≥ 90 % en cada módulo crítico, y ramas ≥ 90 % en
+  // toda la API (auditoría AUD-CALISFACU-2026-001, NC-02). Si alguna baja, `test:cov` termina con error y el build
+  // de Jenkins se detiene. El 80 % en código nuevo (M05) lo exige el Quality Gate de SonarQube Cloud.
   coverageThreshold: {
-    global: {}, // el umbral global (80 % en código nuevo, M05) lo exige el Quality Gate de SonarQube Cloud
-    // M06: el mismo 90 de la Tabla de métricas del SQAP (Sección 5)
-    './src/modules/notas/': { lines: 90 },
-    './src/modules/calculo/': { lines: 90 },
-    './src/modules/auditoria/': { lines: 90 },
-    './src/modules/auth/': { lines: 90 },
-    './src/modules/familias/': { lines: 90 },
+    global: { branches: 90 },
+    './src/modules/notas/': MODULO_CRITICO,
+    './src/modules/calculo/': MODULO_CRITICO,
+    './src/modules/auditoria/': MODULO_CRITICO,
+    './src/modules/auth/': MODULO_CRITICO,
+    './src/modules/familias/': MODULO_CRITICO,
   },
   reporters: [
     'default',
